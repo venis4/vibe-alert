@@ -1,0 +1,76 @@
+"""서울의 현재 날씨(날씨 설명, 기온, 체감 온도, 습도)를 보여 주는 프로그램.
+
+날씨 데이터: OpenWeather Current Weather API
+API 키는 .env 파일의 OPENWEATHER_API_KEY에서 읽어 온다.
+"""
+
+import os
+import sys
+
+import requests
+from dotenv import load_dotenv
+
+# 현재 날씨 API 주소
+URL = "https://api.openweathermap.org/data/2.5/weather"
+
+# 서울 시청 부근의 위도·경도
+# (문서에 따르면 도시 이름으로 찾는 기능은 더 이상 관리되지 않아서 좌표를 쓴다)
+SEOUL_LAT = 37.5665
+SEOUL_LON = 126.9780
+
+
+def main():
+    # 윈도우 터미널에서 한글이 깨지지 않도록 출력 인코딩을 UTF-8로 맞춘다
+    sys.stdout.reconfigure(encoding="utf-8")
+
+    # .env 파일의 내용을 환경 변수로 불러온다
+    load_dotenv()
+    # 키를 꺼낸다. 없으면 빈 글자("")가 된다
+    api_key = os.getenv("OPENWEATHER_API_KEY", "").strip()
+
+    # 키가 비어 있으면 안내 문구를 보여 주고 끝낸다
+    if not api_key:
+        print("OpenWeather API 키가 없습니다.")
+        print("1. https://home.openweathermap.org/api_keys 에서 키를 복사하세요.")
+        print("2. 이 폴더의 .env 파일을 열고 아래처럼 = 뒤에 붙여 넣으세요.")
+        print("   OPENWEATHER_API_KEY=복사한키")
+        print("3. 파일을 저장하고 다시 실행하세요.")
+        return
+
+    # 요청에 붙일 값들
+    params = {
+        "lat": SEOUL_LAT,
+        "lon": SEOUL_LON,
+        "appid": api_key,  # API 키
+        "units": "metric",  # 섭씨 온도로 받기
+        "lang": "kr",  # 날씨 설명을 한국어로 받기 (한국어 코드는 kr)
+    }
+    response = requests.get(URL, params=params, timeout=10)
+
+    # 401: 키가 틀렸거나 아직 활성화되지 않은 경우
+    if response.status_code == 401:
+        print("API 키가 올바르지 않거나 아직 활성화되지 않았습니다.")
+        print("새로 만든 키는 활성화까지 몇십 분~몇 시간 걸릴 수 있습니다. 잠시 후 다시 해 보세요.")
+        return
+    # 그 밖의 오류. 오류 메시지에 키가 들어간 주소가 찍히지 않도록
+    # raise_for_status() 대신 상태 코드만 직접 보여 준다
+    if response.status_code != 200:
+        print(f"날씨를 가져오지 못했습니다. (오류 코드: {response.status_code})")
+        return
+
+    data = response.json()
+    description = data["weather"][0]["description"]  # 날씨 설명 (예: 맑음)
+    temp = data["main"]["temp"]  # 기온 (섭씨)
+    feels_like = data["main"]["feels_like"]  # 체감 온도 (섭씨)
+    humidity = data["main"]["humidity"]  # 습도 (%)
+
+    print("서울의 현재 날씨")
+    print("-" * 25)
+    print(f"날씨      : {description}")
+    print(f"기온      : {temp:.1f}°C")
+    print(f"체감 온도 : {feels_like:.1f}°C")
+    print(f"습도      : {humidity}%")
+
+
+if __name__ == "__main__":
+    main()
