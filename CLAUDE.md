@@ -8,14 +8,14 @@
 
 ## 스크립트
 
-각 파일은 서로 의존하지 않고 따로 실행된다.
+`holidays.py`·`exchange.py`·`weather.py`는 서로 의존하지 않고 따로 실행되며, `main.py`가 세 파일의 함수를 가져다 쓴다.
 
 | 파일 | 하는 일 | API | 키 |
 |---|---|---|---|
 | `holidays.py` | 2026년 한국 공휴일 날짜·한국어 이름 출력 | Nager.Date `/api/v3/PublicHolidays/2026/KR` | 필요 없음 |
 | `exchange.py` | USD·EUR·JPY(100엔 기준) 원화 환율과 기준일 출력 | Frankfurter `/v2/rate/{통화}/KRW` | 필요 없음 |
 | `weather.py` | 서울 현재 날씨(설명·기온·체감 온도·습도) 출력 | OpenWeather `/data/2.5/weather` | `OPENWEATHER_API_KEY` |
-| `main.py` | `uv init`이 만든 스텁. 아직 쓰지 않음 | - | - |
+| `main.py` | 아침 알리미: 날씨·환율·다음 공휴일(남은 날짜)·알림(환전, 우산)을 한 화면에 출력. 한 구역이 실패해도 나머지는 출력. 환전 기준은 `.env`의 `TARGET_USD_RATE`(없으면 1,350원) | 위 세 API | 위와 같음 |
 
 API별 주의점:
 
@@ -41,7 +41,7 @@ API별 주의점:
 
 ## 명령어
 
-- 실행: `uv run holidays.py`, `uv run exchange.py`, `uv run weather.py`
+- 실행: `uv run main.py`, `uv run holidays.py`, `uv run exchange.py`, `uv run weather.py`
 - lockfile 기준으로 환경 동기화: `uv sync`
 
 ## Git
